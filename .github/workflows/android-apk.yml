@@ -1,0 +1,108 @@
+name: Android APK
+
+# Builds an Android APK on every push to main (and on demand).
+# If the 4 signing secrets are configured, builds a signed RELEASE APK.
+# Otherwise, builds an installable DEBUG APK so you can test right away.
+# Download the APK from the run page -> Artifacts. See README.md.
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install and typecheck
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Sync Capacitor into Android project
+        run: npx cap sync android
+
+      - name: Check signing secrets
+        id: sign
+        env:
+          TUCOMIDA_KEYSTORE_BASE64: ${{ secrets.TUCOMIDA_KEYSTORE_BASE64 }}
+          TUCOMIDA_KEYSTORE_PASSWORD: ${{ secrets.TUCOMIDA_KEYSTORE_PASSWORD }}
+          TUCOMIDA_KEY_ALIAS: ${{ secrets.TUCOMIDA_KEY_ALIAS }}
+          TUCOMIDA_KEY_PASSWORD: ${{ secrets.TUCOMIDA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TUCOMIDA_KEYSTORE_BASE64" ] && [ -n "$TUCOMIDA_KEYSTORE_PASSWORD" ] && [ -n "$TUCOMIDA_KEY_ALIAS" ] && [ -n "$TUCOMIDA_KEY_PASSWORD" ]; then
+            echo "$TUCOMIDA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tucomida.keystore"
+            echo "TUCOMIDA_KEYSTORE_PATH=$RUNNER_TEMP/tucomida.keystore" >> "$GITHUB_ENV"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Signing mode: RELEASE (using repository keystore secrets)"
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release signing secrets are not configured yet. Building an installable DEBUG APK. See README.md to add the 4 secrets for permanent release signing."
+          fi
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build APK
+        working-directory: android
+        env:
+          TUCOMIDA_KEYSTORE_PASSWORD: ${{ secrets.TUCOMIDA_KEYSTORE_PASSWORD }}
+          TUCOMIDA_KEY_ALIAS: ${{ secrets.TUCOMIDA_KEY_ALIAS }}
+          TUCOMIDA_KEY_PASSWORD: ${{ secrets.TUCOMIDA_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
+            ./gradlew --no-daemon assembleRelease
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
+
+      - name: Verify signature and name APK
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
+            ls -la android/app/build/outputs/apk/release/
+            APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+            SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+            APKSIGNER=$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -1)
+            echo "apksigner: $APKSIGNER"
+            "$APKSIGNER" verify --verbose --print-certs "$APK"
+            NAME="TuComidaPOS-${VERSION}-build${GITHUB_RUN_NUMBER}-release.apk"
+          else
+            ls -la android/app/build/outputs/apk/debug/
+            APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+            NAME="TuComidaPOS-${VERSION}-build${GITHUB_RUN_NUMBER}-debug.apk"
+          fi
+          cp "$APK" "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          {
+            echo "### TuComida POS APK Ready"
+            echo "- **File:** \`$NAME\`"
+            echo "- **Mode:** \`${{ steps.sign.outputs.mode }}\`"
+            echo "- **Version:** \`$VERSION\` (build \`$GITHUB_RUN_NUMBER\`)"
+            echo "- Download it from **Artifacts** below, unzip, and install the \`.apk\` on your Android device."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+          retention-days: 30
+          if-no-files-found: error

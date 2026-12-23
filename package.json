@@ -1,0 +1,21 @@
+{
+  "name": "tucomida-pos-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TuComida POS: Capacitor Android app for Cashier & Owner (tucomida-pos.web.app)",
+  "scripts": {
+    "sync": "cap sync android",
+    "assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#28661A' --splashBackgroundColor '#28661A'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.6.11",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9"
+  }
+}

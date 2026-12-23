@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tc_green">#28661A</color>
+    <color name="tc_green_dark">#1B4712</color>
+    <color name="tc_gold">#E1A93B</color>
+    <color name="colorPrimary">#28661A</color>
+    <color name="colorPrimaryDark">#1B4712</color>
+    <color name="colorAccent">#E1A93B</color>
+</resources>

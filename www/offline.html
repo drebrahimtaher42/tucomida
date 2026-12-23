@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>TuComida POS</title>
+<style>
+  @font-face { font-family: Cairo; font-weight: 400; src: url(fonts/Cairo-Regular.ttf); }
+  @font-face { font-family: Cairo; font-weight: 700; src: url(fonts/Cairo-Bold.ttf); }
+  :root {
+    --green: #28661A;
+    --green-dark: #1B4712;
+    --green-deep: #14360D;
+    --gold: #E1A93B;
+    --cream: #FFF8EE;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; background: var(--green); color: var(--cream);
+    font-family: Cairo, sans-serif;
+  }
+  body {
+    background: radial-gradient(120% 60% at 50% 0%, #2F7A1F 0%, var(--green) 55%, var(--green-dark) 100%);
+  }
+  main {
+    min-height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px 28px; text-align: center;
+  }
+  img { width: 112px; height: 112px; object-fit: contain; margin-bottom: 20px; }
+  h1 { margin: 0 0 8px; font-size: 25px; font-weight: 700; color: var(--gold); }
+  p { margin: 0 0 28px; font-size: 16px; line-height: 1.7; opacity: 0.92; max-width: 320px; }
+  .btn {
+    display: block; width: 100%; max-width: 320px;
+    min-height: 52px; line-height: 52px; border-radius: 14px;
+    font: 700 16px Cairo, sans-serif; text-decoration: none;
+    border: 2px solid var(--gold); margin-bottom: 12px;
+  }
+  .primary { background: var(--gold); color: var(--green-deep); }
+  .ghost { background: transparent; color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <img src="emblem.png" alt="TuComida">
+  <h1 id="t">مفيش اتصال بالنت</h1>
+  <p id="d">تأكد من الواي فاي أو الداتا وجرّب تاني.</p>
+  <a class="btn primary" id="retry" href="#">جرّب تاني</a>
+  <a class="btn ghost" id="switchBtn" href="index.html">تبديل الدور (كاشير / أونر)</a>
+</main>
+<script>
+(function () {
+  var PORTAL = 'https://tucomida-pos.web.app/';
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u'), home = q.get('home');
+  var target = (u && u.indexOf(PORTAL) === 0) ? u
+    : (home && home.indexOf(PORTAL) === 0) ? home : 'index.html';
+
+  if ((navigator.language || '').toLowerCase().indexOf('en') === 0) {
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.getElementById('t').textContent = 'No internet connection';
+    document.getElementById('d').textContent = 'Check your Wi-Fi or mobile data and try again.';
+    document.getElementById('retry').textContent = 'Try again';
+    document.getElementById('switchBtn').textContent = 'Switch role (Cashier / Owner)';
+  }
+
+  document.getElementById('retry').addEventListener('click', function (e) {
+    e.preventDefault();
+    location.replace(target);
+  });
+  document.getElementById('switchBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    location.replace('index.html');
+  });
+})();
+</script>
+</body>
+</html>

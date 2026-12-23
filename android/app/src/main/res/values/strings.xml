@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TuComida POS</string>
+    <string name="title_activity_main">TuComida POS</string>
+    <string name="package_name">food.tucomida.pos</string>
+    <string name="custom_url_scheme">food.tucomida.pos</string>
+    <string name="downloading">جاري التحميل…</string>
+    <string name="download_failed">مقدرناش نحمّل الملف</string>
+    <string name="saved_to_downloads">اتحفظ في Downloads: %1$s</string>
+    <string name="storage_denied">محتاجين إذن التخزين علشان نحفظ الملف</string>
+    <string name="switch_role">تبديل الدور</string>
+    <string name="bt_permission_denied">محتاجين إذن البلوتوث للاتصال بالطابعة</string>
+    <string name="bt_disabled">شغّل البلوتوث الأول علشان تربط الطابعة</string>
+    <string name="bt_picker_title">اختر طابعة البلوتوث</string>
+    <string name="bt_scanning">جاري البحث عن الطابعات القريبة…</string>
+    <string name="bt_no_devices">مفيش طابعات قريبة — تأكد إن الطابعة شغالة</string>
+    <string name="bt_cancel">إلغاء</string>
+    <string name="bt_rescan">بحث تاني</string>
+    <string name="external_app_missing">مفيش تطبيق مناسب لفتح الرابط ده</string>
+</resources>
