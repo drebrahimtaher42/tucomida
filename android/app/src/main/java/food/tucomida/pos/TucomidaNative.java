@@ -66,6 +66,14 @@ public class TucomidaNative {
      */
     public static final String PAGE_SCRIPT =
         BLE_POLYFILL_SCRIPT
+            + "(function(){if(window.__tcBtLateInit)return;window.__tcBtLateInit=true;"
+            + "if(window.TC_BT_PRINTER){"
+            + "if(typeof window._syncBtPrinterBtn==='function'){try{window._syncBtPrinterBtn();}catch(e){}"
+            + "try{TC_BT_PRINTER.onStatusChange(window._syncBtPrinterBtn);}catch(e){}}"
+            + "var pref=typeof TC_BT_PRINTER.isPreferred!=='function'||TC_BT_PRINTER.isPreferred();"
+            + "if(TC_BT_PRINTER.isSupported()&&pref&&!TC_BT_PRINTER.isConnected()){"
+            + "TC_BT_PRINTER.autoReconnect().then(function(ok){if(ok&&typeof window._syncBtPrinterBtn==='function'){try{window._syncBtPrinterBtn();}catch(e){}}}).catch(function(){});}"
+            + "}})();"
             + "(function(){if(window.__tcShell)return;window.__tcShell=true;"
             + "var st=document.createElement('style');st.id='tc-shell';"
             + "st.textContent='*{-webkit-tap-highlight-color:transparent}"
