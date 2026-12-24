@@ -152,6 +152,22 @@ public class TucomidaWebViewClient extends BridgeWebViewClient {
         return !segs.isEmpty() && "login".equalsIgnoreCase(segs.get(0));
     }
 
+    public static boolean isStaffPanelUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        if (!HOST.equalsIgnoreCase(uri.getHost())) {
+            return false;
+        }
+        List<String> segs = uri.getPathSegments();
+        if (segs.isEmpty()) {
+            return false;
+        }
+        String first = segs.get(0).toLowerCase(Locale.US);
+        return "cashier".equals(first) || "owner".equals(first);
+    }
+
     public static boolean isChooserUrl(String url) {
         if (url == null) {
             return false;

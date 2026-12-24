@@ -35,6 +35,8 @@ public class MainActivity extends BridgeActivity {
 
     private TucomidaDownloads downloads;
     private TucomidaBlePrinter blePrinter;
+    private TucomidaAlerts alerts;
+    private boolean lastStaffPanelActive = false;
 
     /** Set by TucomidaWebViewClient when the first page has drawn, so the splash can fade out. */
     static volatile boolean firstPageShown = false;
@@ -56,6 +58,7 @@ public class MainActivity extends BridgeActivity {
         final WebView webView = bridge.getWebView();
         downloads = new TucomidaDownloads(this, webView);
         blePrinter = new TucomidaBlePrinter(this, webView);
+        alerts = new TucomidaAlerts(this, webView);
 
         // App feel: no pinch zoom, no overscroll glow, TuComida green behind pages while loading.
         WebSettings settings = webView.getSettings();
@@ -68,7 +71,7 @@ public class MainActivity extends BridgeActivity {
         webView.setBackgroundColor(Color.parseColor("#28661A"));
 
         // Register native JS bridges before loading the first URL.
-        webView.addJavascriptInterface(new TucomidaNative(this, webView, downloads), TucomidaNative.NAME);
+        webView.addJavascriptInterface(new TucomidaNative(this, webView, downloads, alerts), TucomidaNative.NAME);
         webView.addJavascriptInterface(blePrinter, TucomidaBlePrinter.NAME);
         webView.setDownloadListener((DownloadListener) downloads);
 
@@ -120,8 +123,16 @@ public class MainActivity extends BridgeActivity {
 
         final TucomidaWebViewClient webViewClient = new TucomidaWebViewClient(
             bridge,
-            url -> runOnUiThread(() -> roleSwitchBtn.setVisibility(
-                TucomidaWebViewClient.isLoginUrl(url) ? View.VISIBLE : View.GONE))
+            url -> runOnUiThread(() -> {
+                roleSwitchBtn.setVisibility(TucomidaWebViewClient.isLoginUrl(url) ? View.VISIBLE : View.GONE);
+                boolean staffNow = TucomidaWebViewClient.isStaffPanelUrl(url);
+                if (staffNow != lastStaffPanelActive) {
+                    lastStaffPanelActive = staffNow;
+                    if (alerts != null) {
+                        alerts.setStaffPanelActive(staffNow);
+                    }
+                }
+            })
         );
         bridge.setWebViewClient(webViewClient);
         roleSwitchBtn.setOnClickListener(v -> webViewClient.openRoleChooser(webView));
@@ -175,13 +186,28 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().resumeTimers();
+        }
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+        // Keep WebView timers alive while background order monitoring runs with screen off.
+        if (alerts != null && alerts.isMonitoringActive() && bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().resumeTimers();
+        }
     }
 
     @Override
     public void onDestroy() {
+        if (alerts != null) {
+            alerts.destroy();
+        }
         if (blePrinter != null) {
             blePrinter.destroy();
         }
@@ -194,6 +220,9 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         if (blePrinter != null && blePrinter.onPermissionResult(requestCode, grantResults)) {
+            return;
+        }
+        if (alerts != null && alerts.onPermissionResult(requestCode, grantResults)) {
             return;
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);

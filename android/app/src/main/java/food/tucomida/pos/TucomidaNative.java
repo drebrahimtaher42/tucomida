@@ -68,11 +68,13 @@ public class TucomidaNative {
         BLE_POLYFILL_SCRIPT
             + "(function(){if(window.__tcBtLateInit)return;window.__tcBtLateInit=true;"
             + "if(window.TC_BT_PRINTER){"
-            + "if(typeof window._syncBtPrinterBtn==='function'){try{window._syncBtPrinterBtn();}catch(e){}"
-            + "try{TC_BT_PRINTER.onStatusChange(window._syncBtPrinterBtn);}catch(e){}}"
+            + "var syncFn=function(){if(typeof window._syncBtPrinterBtn==='function'){try{window._syncBtPrinterBtn();}catch(e){}}"
+            + "if(typeof window._syncBtPrinterBtnO==='function'){try{window._syncBtPrinterBtnO();}catch(e){}}};"
+            + "syncFn();"
+            + "try{TC_BT_PRINTER.onStatusChange(syncFn);}catch(e){}"
             + "var pref=typeof TC_BT_PRINTER.isPreferred!=='function'||TC_BT_PRINTER.isPreferred();"
             + "if(TC_BT_PRINTER.isSupported()&&pref&&!TC_BT_PRINTER.isConnected()){"
-            + "TC_BT_PRINTER.autoReconnect().then(function(ok){if(ok&&typeof window._syncBtPrinterBtn==='function'){try{window._syncBtPrinterBtn();}catch(e){}}}).catch(function(){});}"
+            + "TC_BT_PRINTER.autoReconnect().then(function(ok){if(ok)syncFn();}).catch(function(){});}"
             + "}})();"
             + "(function(){if(window.__tcShell)return;window.__tcShell=true;"
             + "var st=document.createElement('style');st.id='tc-shell';"
@@ -101,11 +103,39 @@ public class TucomidaNative {
     private final Activity activity;
     private final WebView webView;
     private final TucomidaDownloads downloads;
+    private final TucomidaAlerts alerts;
 
-    public TucomidaNative(Activity activity, WebView webView, TucomidaDownloads downloads) {
+    public TucomidaNative(Activity activity, WebView webView, TucomidaDownloads downloads, TucomidaAlerts alerts) {
         this.activity = activity;
         this.webView = webView;
         this.downloads = downloads;
+        this.alerts = alerts;
+    }
+
+    @JavascriptInterface
+    public void startOrderAlarm(String title, String body) {
+        if (alerts != null) {
+            alerts.startOrderAlarm(title, body);
+        }
+    }
+
+    @JavascriptInterface
+    public void stopOrderAlarm() {
+        if (alerts != null) {
+            alerts.stopOrderAlarm();
+        }
+    }
+
+    @JavascriptInterface
+    public void notifyOnce(String title, String body) {
+        if (alerts != null) {
+            alerts.notifyOnce(title, body);
+        }
+    }
+
+    @JavascriptInterface
+    public boolean isBackgroundAlertsActive() {
+        return alerts != null && alerts.isMonitoringActive();
     }
 
     @JavascriptInterface

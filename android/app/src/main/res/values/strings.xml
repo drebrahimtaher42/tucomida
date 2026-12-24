@@ -17,4 +17,12 @@
     <string name="bt_cancel">إلغاء</string>
     <string name="bt_rescan">بحث تاني</string>
     <string name="external_app_missing">مفيش تطبيق مناسب لفتح الرابط ده</string>
+    <string name="notif_channel_monitor">حالة استقبال الأوردرات</string>
+    <string name="notif_channel_alarm">تنبيه أوردر جديد (صوت عالي)</string>
+    <string name="notif_channel_info">إشعارات الأوردرات</string>
+    <string name="notif_monitor_title">TuComida POS — استقبال الأوردرات شغال</string>
+    <string name="notif_monitor_body">التنبيهات الصوتية شغالة حتى والشاشة مقفولة</string>
+    <string name="notif_action_pause">إيقاف مؤقت</string>
+    <string name="notif_action_mute">🔇 كتم الصوت</string>
+    <string name="notif_default_order_title">🚨 طلب جديد — TuComida</string>
 </resources>

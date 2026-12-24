@@ -1,6 +1,6 @@
 {
   "name": "tucomida-pos-app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "TuComida POS: Capacitor Android app for Cashier & Owner (tucomida-pos.web.app)",
   "scripts": {
